@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 3,
+    "high": 2,
+    "medium": 1,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "inputs.py",
+      "line_numbers": [8, 10, 12],
+      "vulnerability_type": "Hardcoded secrets",
+      "severity": "High",
+      "description": "Sensitive keys and passwords are hard-coded in source code and can be leaked via repository or logs.",
+      "fix_explanation": "Load secrets from environment variables and configuration management systems rather than storing them in code. Avoid printing secrets in logs.",
+      "secure_code_snippet": "THIRD_PARTY_API_KEY = os.environ.get(\"THIRD_PARTY_API_KEY\")\nDB_PASSWORD = os.environ.get(\"DB_PASSWORD\")\nJWT_SECRET = os.environ.get(\"JWT_SECRET\")"
+    },
+    {
+      "id": 2,
+      "file": "inputs.py",
+      "line_numbers": [18,21],
+      "vulnerability_type": "SQL Injection",
+      "severity": "Critical",
+      "description": "SQL queries are built by string concatenation with user input; user-supplied input could modify query semantics.",
+      "fix_explanation": "Use parameterized SQL queries and whitelist/validate user input to prevent SQL injection.",
+      "secure_code_snippet": "query = 'SELECT id, name, email FROM users WHERE name = ?'\ncursor.execute(query, (username,))"
+    },
+    {
+      "id": 3,
+      "file": "inputs.py",
+      "line_numbers": [27,28],
+      "vulnerability_type": "Server-Side Request Forgery (SSRF)",
+      "severity": "High",
+      "description": "The application fetches arbitrary URLs from user input without validation, which can be used to access internal services.",
+      "fix_explanation": "Validate URLs, restrict to allowed schemes, disallow private IP ranges and loopback addresses. Use timeouts and limit redirects.",
+      "secure_code_snippet": "parsed = urlparse(url)\nif parsed.scheme not in ('http','https'): raise ValueError(...)\nif is_private_address(parsed.hostname): raise ValueError(...)\nres = requests.get(url, timeout=5, allow_redirects=False)"
+    },
+    {
+      "id": 4,
+      "file": "inputs.py",
+      "line_numbers": [32,34],
+      "vulnerability_type": "Command Injection / OS Command Execution",
+      "severity": "Critical",
+      "description": "The code uses os.system with untrusted input, allowing shell injection and arbitrary command execution.",
+      "fix_explanation": "Avoid shell invocation with user-supplied data. Use safe APIs from the stdlib (e.g. shutil.make_archive) and sanitize filenames.",
+      "secure_code_snippet": "base = sanitize_backup_path(filename)\narchive_file = shutil.make_archive(archive_base, 'gztar', root_dir=os.getcwd(), base_dir=base)"
+    },
+    {
+      "id": 5,
+      "file": "inputs.py",
+      "line_numbers": [37,41],
+      "vulnerability_type": "Use of eval (code injection)",
+      "severity": "Critical",
+      "description": "Using eval on untrusted input allows remote code execution.",
+      "fix_explanation": "Do not use eval. Accept only JSON or use a safe parser for configuration input.",
+      "secure_code_snippet": "def load_config(config_str):\n  return json.loads(config_str)"
+    },
+    {
+      "id": 6,
+      "file": "inputs.py",
+      "line_numbers": [69,70],
+      "vulnerability_type": "Debug mode enabled in production",
+      "severity": "Medium",
+      "description": "Running Flask with debug=True may expose a debugger and allows remote code execution. Should only be enabled during development.",
+      "fix_explanation": "Disable debug by default and enable through environment variable only in development environments.",
+      "secure_code_snippet": "debug_mode = bool(os.environ.get(\"FLASK_DEBUG\", \"0\") in (\"1\", \"true\", \"True\"))\napp.run(host=..., debug=debug_mode)"
+    },
+    {
+      "id": 7,
+      "file": "inputs.py",
+      "line_numbers": [27,28],
+      "vulnerability_type": "Missing request timeout and logging of sensitive data",
+      "severity": "Low",
+      "description": "HTTP requests without timeouts can hang; printing queries may leak sensitive data in logs.",
+      "fix_explanation": "Add timeouts to requests, avoid printing raw queries with sensitive data, and use structured logging.",
+      "secure_code_snippet": "res = requests.get(url, timeout=5, allow_redirects=False)\nlogger.info(\"Fetch request to %s\", hostname)"
+    }
+  ]
+}
