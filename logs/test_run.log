@@ -1,0 +1,43 @@
+Requirement already satisfied: Flask>=2.0 in d:\python\lib\site-packages (from -r requirements.txt (line 1)) (2.3.3)
+Requirement already satisfied: requests>=2.25 in d:\python\lib\site-packages (from -r requirements.txt (line 2)) (2.31.0)
+Requirement already satisfied: pytest>=7.0 in d:\python\lib\site-packages (from -r requirements.txt (line 3)) (9.0.1)
+Requirement already satisfied: Werkzeug>=2.3.7 in d:\python\lib\site-packages (from Flask>=2.0->-r requirements.txt (line 1)) (3.0.1)
+Requirement already satisfied: Jinja2>=3.1.2 in d:\python\lib\site-packages (from Flask>=2.0->-r requirements.txt (line 1)) (3.1.2)
+Requirement already satisfied: itsdangerous>=2.1.2 in d:\python\lib\site-packages (from Flask>=2.0->-r requirements.txt (line 1)) (2.1.2)
+Requirement already satisfied: click>=8.1.3 in d:\python\lib\site-packages (from Flask>=2.0->-r requirements.txt (line 1)) (8.1.7)
+Requirement already satisfied: blinker>=1.6.2 in d:\python\lib\site-packages (from Flask>=2.0->-r requirements.txt (line 1)) (1.9.0)
+Requirement already satisfied: charset-normalizer<4,>=2 in d:\python\lib\site-packages (from requests>=2.25->-r requirements.txt (line 2)) (3.4.4)
+Requirement already satisfied: idna<4,>=2.5 in d:\python\lib\site-packages (from requests>=2.25->-r requirements.txt (line 2)) (3.11)
+Requirement already satisfied: urllib3<3,>=1.21.1 in d:\python\lib\site-packages (from requests>=2.25->-r requirements.txt (line 2)) (2.5.0)
+Requirement already satisfied: certifi>=2017.4.17 in d:\python\lib\site-packages (from requests>=2.25->-r requirements.txt (line 2)) (2025.11.12)
+Requirement already satisfied: colorama>=0.4 in d:\python\lib\site-packages (from pytest>=7.0->-r requirements.txt (line 3)) (0.4.6)
+Requirement already satisfied: iniconfig>=1.0.1 in d:\python\lib\site-packages (from pytest>=7.0->-r requirements.txt (line 3)) (2.3.0)
+Requirement already satisfied: packaging>=22 in d:\python\lib\site-packages (from pytest>=7.0->-r requirements.txt (line 3)) (25.0)
+Requirement already satisfied: pluggy<2,>=1.5 in d:\python\lib\site-packages (from pytest>=7.0->-r requirements.txt (line 3)) (1.6.0)
+Requirement already satisfied: pygments>=2.7.2 in d:\python\lib\site-packages (from pytest>=7.0->-r requirements.txt (line 3)) (2.19.2)
+Requirement already satisfied: MarkupSafe>=2.0 in d:\python\lib\site-packages (from Jinja2>=3.1.2->Flask>=2.0->-r requirements.txt (line 1)) (2.1.3)
+ * Serving Flask app 'inputs'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [27/Nov/2025 11:13:23] "GET / HTTP/1.1" 404 -
+Received invalid JSON for config
+127.0.0.1 - - [27/Nov/2025 11:13:23] "POST /config HTTP/1.1" 400 -
+Backup failed: Invalid filename for backup
+127.0.0.1 - - [27/Nov/2025 11:13:23] "POST /backup HTTP/1.1" 400 -
+Blocked remote fetch: Access to private IP ranges is forbidden
+Fetch failed: Access to private IP ranges is forbidden
+127.0.0.1 - - [27/Nov/2025 11:13:24] "POST /fetch HTTP/1.1" 400 -
+127.0.0.1 - - [27/Nov/2025 11:13:24] "GET /user?username=x'+OR+'1'%3D'1 HTTP/1.1" 200 -
+Eval injection (config): PASS - {"error":"Expecting value: line 1 column 1 (char 0)"}
+
+Command injection (backup): PASS - {"error":"Invalid filename for backup"}
+
+SSRF (fetch): PASS - {"error":"Access to private IP ranges is forbidden"}
+
+SQL injection (user): PASS - []
+TEST PASSED
+TEST PASSED 
+
+[2025-11-27T03:13:24.996745Z] TEST PASSED
