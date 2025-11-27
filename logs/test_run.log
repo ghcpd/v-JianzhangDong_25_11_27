@@ -1,0 +1,65 @@
+
+============================================================
+Test Run Started: 2025-11-27 10:10:20
+Environment: windows
+============================================================
+
+STDOUT:
+=========================================
+Security Test Script - Windows
+=========================================
+
+=========================================
+TEST 1: Testing VULNERABLE input_backup.py
+=========================================
+Test 1a: Checking for SQL Injection vulnerability...
+Executing: SELECT id, name, email FROM users WHERE name = '' OR '1'='1'
+SQL Injection test failed as expected
+Test 1b: Checking for hardcoded secrets...
+FOUND: Hardcoded API key in input_backup.py (VULNERABLE)
+FOUND: Hardcoded database password in input_backup.py (VULNERABLE)
+Test 1c: Checking for eval() usage...
+FOUND: eval() function in input_backup.py (VULNERABLE)
+Test 1d: Checking for command injection vulnerability...
+FOUND: os.system() usage in input_backup.py (VULNERABLE)
+Test 1e: Checking for debug mode...
+FOUND: debug=True in input_backup.py (VULNERABLE)
+
+=========================================
+TEST 2: Testing SECURE inputs.py
+=========================================
+Test 2a: Checking for SQL Injection protection...
+PASS: Parameterized query found in inputs.py (SECURE)
+Test 2b: Checking for absence of hardcoded secrets...
+PASS: No hardcoded API key in inputs.py (SECURE)
+PASS: No hardcoded password in inputs.py (SECURE)
+Test 2c: Checking for absence of eval()...
+PASS: No eval() function in inputs.py (SECURE)
+Test 2d: Checking for command injection protection...
+PASS: subprocess.run() found in inputs.py (SECURE)
+PASS: Input validation with regex found (SECURE)
+Test 2e: Checking for SSRF protection...
+PASS: URL parsing found in inputs.py (SECURE)
+PASS: Domain whitelist found in inputs.py (SECURE)
+Test 2f: Checking for debug mode disabled...
+PASS: debug=False found in inputs.py (SECURE)
+Test 2g: Checking for environment variable usage...
+PASS: Environment variables used for secrets (SECURE)
+
+=========================================
+ALL TESTS PASSED!
+=========================================
+[32m✓[0m input_backup.py contains known vulnerabilities
+[32m✓[0m inputs.py has all vulnerabilities fixed
+
+TEST PASSED
+
+
+STDERR:
+
+
+============================================================
+Test Run Completed: 2025-11-27 10:10:21
+Exit Code: 0
+Final Status: TEST PASSED
+============================================================

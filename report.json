@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "total_vulnerabilities": 9,
+    "critical": 6,
+    "high": 1,
+    "medium": 1,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "inputs.py",
+      "line_numbers": [8],
+      "vulnerability_type": "Hardcoded Secret - API Key",
+      "severity": "Critical",
+      "description": "API key is hardcoded in source code. This exposes sensitive credentials to anyone with access to the codebase or version control history.",
+      "fix_explanation": "Moved API key to environment variable. The application now reads THIRD_PARTY_API_KEY from os.environ.get(), preventing exposure in source code. This follows the principle of separation of configuration from code.",
+      "secure_code_snippet": "THIRD_PARTY_API_KEY = os.environ.get(\"THIRD_PARTY_API_KEY\", \"\")"
+    },
+    {
+      "id": 2,
+      "file": "inputs.py",
+      "line_numbers": [10],
+      "vulnerability_type": "Hardcoded Secret - Database Password",
+      "severity": "Critical",
+      "description": "Database password is hardcoded in plain text. This compromises database security and violates security best practices.",
+      "fix_explanation": "Moved database password to environment variable. The application now reads DB_PASSWORD from os.environ.get(), ensuring credentials are stored securely outside the codebase.",
+      "secure_code_snippet": "DB_PASSWORD = os.environ.get(\"DB_PASSWORD\", \"\")"
+    },
+    {
+      "id": 3,
+      "file": "inputs.py",
+      "line_numbers": [12],
+      "vulnerability_type": "Hardcoded Secret - JWT Secret Key",
+      "severity": "Critical",
+      "description": "JWT secret key is hardcoded, allowing attackers to forge authentication tokens if they gain access to the source code.",
+      "fix_explanation": "Moved JWT secret to environment variable. The application now reads JWT_SECRET from os.environ.get(), preventing token forgery attacks through source code exposure.",
+      "secure_code_snippet": "JWT_SECRET = os.environ.get(\"JWT_SECRET\", \"\")"
+    },
+    {
+      "id": 4,
+      "file": "inputs.py",
+      "line_numbers": [18, 19],
+      "vulnerability_type": "SQL Injection",
+      "severity": "Critical",
+      "description": "User input is directly concatenated into SQL query using f-string, allowing attackers to inject malicious SQL commands. Example: username = \"' OR '1'='1\" would return all users.",
+      "fix_explanation": "Implemented parameterized queries using SQLite's parameter substitution (? placeholder). The query is now 'SELECT id, name, email FROM users WHERE name = ?' with username passed as a tuple parameter. This ensures user input is treated as data, not executable SQL code.",
+      "secure_code_snippet": "query = \"SELECT id, name, email FROM users WHERE name = ?\"\ncursor.execute(query, (username,))"
+    },
+    {
+      "id": 5,
+      "file": "inputs.py",
+      "line_numbers": [26, 27],
+      "vulnerability_type": "Server-Side Request Forgery (SSRF)",
+      "severity": "High",
+      "description": "The application fetches arbitrary URLs provided by users without validation. Attackers could access internal services (e.g., http://localhost:8080/admin) or scan internal networks.",
+      "fix_explanation": "Added comprehensive SSRF protection: (1) URL parsing and validation using urlparse, (2) Scheme whitelist (only http/https allowed), (3) Domain whitelist loaded from environment variable ALLOWED_DOMAINS, (4) Request timeout of 5 seconds to prevent resource exhaustion. URLs not matching whitelist criteria are rejected.",
+      "secure_code_snippet": "parsed = urlparse(url)\nif parsed.scheme not in ['http', 'https']:\n    raise ValueError(\"Only HTTP and HTTPS schemes are allowed\")\nif parsed.netloc not in ALLOWED_DOMAINS:\n    raise ValueError(f\"Domain {parsed.netloc} is not in allowed domains\")\nres = requests.get(url, timeout=5)"
+    },
+    {
+      "id": 6,
+      "file": "inputs.py",
+      "line_numbers": [32, 33],
+      "vulnerability_type": "Command Injection",
+      "severity": "Critical",
+      "description": "User input is directly interpolated into shell command using os.system(). Attackers could inject malicious commands. Example: filename = \"file.txt; rm -rf /\" would execute arbitrary commands.",
+      "fix_explanation": "Replaced os.system() with subprocess.run() using list arguments (no shell=True), which prevents command injection. Added input validation using regex (^[\\w\\-\\.]+$) to only allow alphanumeric characters, dots, underscores, and hyphens. Added timeout protection (30 seconds) and proper error handling.",
+      "secure_code_snippet": "if not re.match(r'^[\\w\\-\\.]+$', filename):\n    raise ValueError(\"Invalid filename\")\nsubprocess.run(['tar', '-czf', 'backup.tar.gz', filename], check=True, timeout=30, capture_output=True)"
+    },
+    {
+      "id": 7,
+      "file": "inputs.py",
+      "line_numbers": [37, 38, 39, 40],
+      "vulnerability_type": "Code Injection via eval()",
+      "severity": "Critical",
+      "description": "The eval() function executes arbitrary Python code from user input. This is extremely dangerous and allows complete system compromise. Example: eval('__import__(\"os\").system(\"rm -rf /\")') would execute shell commands.",
+      "fix_explanation": "Completely removed eval() function. The load_config() function now only accepts valid JSON using json.loads(). If JSON parsing fails, a proper ValueError is raised instead of falling back to eval(). This eliminates the code injection vector entirely while maintaining legitimate functionality.",
+      "secure_code_snippet": "def load_config(config_str):\n    try:\n        return json.loads(config_str)\n    except json.JSONDecodeError as e:\n        raise ValueError(f\"Invalid JSON configuration: {str(e)}\")"
+    },
+    {
+      "id": 8,
+      "file": "inputs.py",
+      "line_numbers": [69],
+      "vulnerability_type": "Debug Mode Enabled in Production",
+      "severity": "Medium",
+      "description": "Flask debug mode is enabled (debug=True), which exposes sensitive information including stack traces, environment variables, and provides an interactive debugger accessible to attackers.",
+      "fix_explanation": "Changed debug=False and added host='127.0.0.1' to restrict access to localhost only. In production, Flask should never run with debug mode enabled. Added comment warning about this security risk.",
+      "secure_code_snippet": "app.run(debug=False, host='127.0.0.1')"
+    },
+    {
+      "id": 9,
+      "file": "inputs.py",
+      "line_numbers": [44, 51, 58, 64],
+      "vulnerability_type": "Missing Input Validation and Error Handling",
+      "severity": "Low",
+      "description": "Endpoints lack proper input validation and error handling, which could lead to information disclosure through error messages and unexpected application behavior.",
+      "fix_explanation": "Added comprehensive input validation to all endpoints: (1) Check for missing or invalid parameters, (2) Validate input length and format, (3) Use try-except blocks with proper error handling, (4) Return structured JSON responses with appropriate HTTP status codes (400 for bad requests, 500 for server errors), (5) Use jsonify() for consistent JSON responses.",
+      "secure_code_snippet": "if not request.json or \"url\" not in request.json:\n    return jsonify({\"error\": \"Missing URL parameter\"}), 400\ntry:\n    data = fetch_remote_resource(url)\n    return jsonify({\"data\": data})\nexcept Exception as e:\n    return jsonify({\"error\": str(e)}), 400"
+    }
+  ]
+}
