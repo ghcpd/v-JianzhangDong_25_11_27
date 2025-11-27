@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 4,
+    "high": 2,
+    "medium": 1,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "inputs.py",
+      "line_numbers": [8],
+      "vulnerability_type": "Hardcoded Secret",
+      "severity": "High",
+      "description": "A third-party API key is hardcoded in the source code which risks exposure and leakage (THIRD_PARTY_API_KEY = \"sk_live_...\").",
+      "fix_explanation": "Load sensitive API keys from environment variables and avoid including them in source control. Use a secrets manager for production.",
+      "secure_code_snippet": "THIRD_PARTY_API_KEY = os.environ.get(\"THIRD_PARTY_API_KEY\")"
+    },
+    {
+      "id": 2,
+      "file": "inputs.py",
+      "line_numbers": [10, 12],
+      "vulnerability_type": "Hardcoded Secrets",
+      "severity": "High",
+      "description": "DB_PASSWORD and JWT_SECRET are hardcoded in source code. This exposes sensitive credentials and secrets.",
+      "fix_explanation": "Read secrets from environment variables and set them through secure channels. Do not commit them into the repo.",
+      "secure_code_snippet": "DB_PASSWORD = os.environ.get(\"DB_PASSWORD\")\nJWT_SECRET = os.environ.get(\"JWT_SECRET\")"
+    },
+    {
+      "id": 3,
+      "file": "inputs.py",
+      "line_numbers": [18, 21],
+      "vulnerability_type": "SQL Injection",
+      "severity": "Critical",
+      "description": "User-controlled input is embedded into an SQL query using an f-string, allowing SQL injection (SELECT ... WHERE name = '{username}').",
+      "fix_explanation": "Use parameterized queries provided by the DB API (placeholders and parameter tuples). Add input validation to limit acceptable characters and length.",
+      "secure_code_snippet": "query = \"SELECT id, name, email FROM users WHERE name = ?\"\ncursor.execute(query, (username,))"
+    },
+    {
+      "id": 4,
+      "file": "inputs.py",
+      "line_numbers": [32, 34],
+      "vulnerability_type": "Command Injection",
+      "severity": "Critical",
+      "description": "An external filename is passed to os.system -> tar -czf without validation. This allows command execution and path traversal.",
+      "fix_explanation": "Avoid shelling out with os.system. Use Python's tarfile module, sanitize file names, restrict backup directory, and disallow path traversal or absolute paths.",
+      "secure_code_snippet": "basename = os.path.basename(filename)\nif \"..\" in basename or basename.startswith('/'):\n    raise ValueError(\"Invalid filename\")\narchive_name = os.path.join(BACKUP_DIR, f\"{basename}.tar.gz\")\nwith tarfile.open(archive_name, 'w:gz') as tar:\n    tar.add(target_path, arcname=basename)"
+    },
+    {
+      "id": 5,
+      "file": "inputs.py",
+      "line_numbers": [37, 41],
+      "vulnerability_type": "Use of eval",
+      "severity": "Critical",
+      "description": "The code falls back to eval on JSON decode errors. eval can execute arbitrary code and should never be used with untrusted input.",
+      "fix_explanation": "Only support JSON parsing or a safe literal eval (ast.literal_eval) and ensure the parsed data is of expected type (e.g., dict).",
+      "secure_code_snippet": "try:\n    return json.loads(config_str)\nexcept json.JSONDecodeError:\n    data = ast.literal_eval(config_str)\n    if isinstance(data, dict):\n        return data\n    raise ValueError(\"Invalid config\")"
+    },
+    {
+      "id": 6,
+      "file": "inputs.py",
+      "line_numbers": [27, 29],
+      "vulnerability_type": "Server-Side Request Forgery (SSRF) & No Timeout",
+      "severity": "High",
+      "description": "requests.get is called with a URL from user input without host validation or timeout, enabling SSRF and long-running requests.",
+      "fix_explanation": "Validate the URL scheme and hostname (disallow private/loopback IP addresses) and use a timeout and status check for outgoing requests.",
+      "secure_code_snippet": "parsed = urlparse(url)\nif parsed.scheme not in {\"http\", \"https\"}:\n    raise ValueError(\"Only http/https URLs are allowed\")\n# Check that hostname does not resolve to private IPs\nres = requests.get(url, timeout=5, allow_redirects=True)\nres.raise_for_status()\nreturn res.text"
+    },
+    {
+      "id": 7,
+      "file": "inputs.py",
+      "line_numbers": [69, 70],
+      "vulnerability_type": "Debug Mode Enabled",
+      "severity": "Critical",
+      "description": "Flask is started with debug=True which can expose an interactive debugger and remote code execution in production environments.",
+      "fix_explanation": "Do not enable debug mode by default in code. Make debug conditional on an environment variable and ensure production deployments disable debugging.",
+      "secure_code_snippet": "debug_mode = os.environ.get(\"FLASK_DEBUG\", \"0\") == \"1\"\napp.run(debug=debug_mode)"
+    }
+  ]
+}
