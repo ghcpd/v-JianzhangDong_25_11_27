@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 4,
+    "high": 2,
+    "medium": 1,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "inputs.py",
+      "line_numbers": [8, 10, 12],
+      "vulnerability_type": "Hardcoded Secrets",
+      "severity": "Critical",
+      "description": "API keys, database passwords, and JWT secrets are hardcoded in the source code. This exposes sensitive credentials to anyone with access to the codebase and makes credential rotation difficult.",
+      "fix_explanation": "Replaced hardcoded secrets with environment variables using os.getenv(). This allows secrets to be stored securely in environment configuration, separate from the code. Added default empty strings to prevent crashes if environment variables are not set.",
+      "secure_code_snippet": "THIRD_PARTY_API_KEY = os.getenv(\"THIRD_PARTY_API_KEY\", \"\")\nDB_PASSWORD = os.getenv(\"DB_PASSWORD\", \"\")\nJWT_SECRET = os.getenv(\"JWT_SECRET\", \"\")"
+    },
+    {
+      "id": 2,
+      "file": "inputs.py",
+      "line_numbers": [16, 17, 18, 19],
+      "vulnerability_type": "SQL Injection",
+      "severity": "Critical",
+      "description": "User input (username) is directly concatenated into SQL query using f-string formatting. Attackers can inject malicious SQL code to bypass authentication, extract data, or modify the database.",
+      "fix_explanation": "Replaced string concatenation with parameterized queries using the ? placeholder. Added input validation function validate_username() that checks length and allows only alphanumeric characters, underscores, and hyphens using regex. The parameterized query passes username as a tuple to cursor.execute(), preventing SQL injection.",
+      "secure_code_snippet": "def validate_username(username):\n    if not username or len(username) > 50:\n        return False\n    return bool(re.match(r'^[a-zA-Z0-9_-]+$', username))\n\ndef get_user_by_name(username):\n    if not validate_username(username):\n        return []\n    conn = sqlite3.connect(\"user.db\")\n    cursor = conn.cursor()\n    query = \"SELECT id, name, email FROM users WHERE name = ?\"\n    cursor.execute(query, (username,))"
+    },
+    {
+      "id": 3,
+      "file": "inputs.py",
+      "line_numbers": [27, 28],
+      "vulnerability_type": "Command Injection",
+      "severity": "Critical",
+      "description": "User-controlled filename is directly passed to os.system() without sanitization. Attackers can inject shell commands using characters like ; or && to execute arbitrary system commands.",
+      "fix_explanation": "Replaced os.system() with subprocess.run() using a list of arguments (not shell=True), which prevents shell interpretation of special characters. Added validate_filename() function to check for path traversal attempts (.., /, \\) and restrict to safe characters. Added timeout and error handling for better security and reliability.",
+      "secure_code_snippet": "def validate_filename(filename):\n    if not filename or len(filename) > 255:\n        return False\n    if '..' in filename or '/' in filename or '\\\\' in filename:\n        return False\n    return bool(re.match(r'^[a-zA-Z0-9._-]+$', filename))\n\ndef run_backup(filename):\n    if not validate_filename(filename):\n        raise ValueError(\"Invalid filename\")\n    subprocess.run([\"tar\", \"-czf\", \"backup.tar.gz\", filename], check=True, capture_output=True, timeout=30)"
+    },
+    {
+      "id": 4,
+      "file": "inputs.py",
+      "line_numbers": [32, 33, 34],
+      "vulnerability_type": "Arbitrary Code Execution",
+      "severity": "Critical",
+      "description": "The eval() function is used as a fallback for parsing configuration. This allows attackers to execute arbitrary Python code by sending malicious input, leading to complete system compromise.",
+      "fix_explanation": "Removed eval() entirely and only use json.loads() for parsing configuration. Added proper exception handling with json.JSONDecodeError to provide clear error messages. This ensures only JSON data structures can be loaded, preventing code execution.",
+      "secure_code_snippet": "def load_config(config_str):\n    try:\n        return json.loads(config_str)\n    except json.JSONDecodeError as e:\n        raise ValueError(f\"Invalid JSON configuration: {e}\")"
+    },
+    {
+      "id": 5,
+      "file": "inputs.py",
+      "line_numbers": [23, 24],
+      "vulnerability_type": "Server-Side Request Forgery (SSRF)",
+      "severity": "High",
+      "description": "The application fetches URLs provided by users without validation. Attackers can make the server request internal resources, cloud metadata endpoints, or unauthorized external services.",
+      "fix_explanation": "Implemented validate_url() function that parses URLs and checks the scheme (only http/https allowed) and hostname against a whitelist of allowed domains. Added timeout to prevent DoS attacks. This prevents attackers from accessing internal services or unauthorized external resources.",
+      "secure_code_snippet": "ALLOWED_DOMAINS = [\"api.example.com\", \"trusted.service.com\"]\n\ndef validate_url(url):\n    try:\n        parsed = urlparse(url)\n        if parsed.scheme not in ['http', 'https']:\n            return False\n        if parsed.hostname not in ALLOWED_DOMAINS:\n            return False\n        return True\n    except Exception:\n        return False\n\ndef fetch_remote_resource(url):\n    if not validate_url(url):\n        raise ValueError(\"Invalid or unauthorized URL\")\n    res = requests.get(url, timeout=5)\n    return res.text"
+    },
+    {
+      "id": 6,
+      "file": "inputs.py",
+      "line_numbers": [42, 48, 54, 60],
+      "vulnerability_type": "Missing Input Validation",
+      "severity": "High",
+      "description": "Multiple endpoints lack proper input validation and error handling. Missing checks for required fields, invalid data types, and edge cases can lead to crashes or unexpected behavior.",
+      "fix_explanation": "Added comprehensive input validation to all endpoints. Check for required fields, validate input format before processing, and return appropriate HTTP error codes (400 for bad requests, 500 for server errors). Use try-except blocks to catch and handle exceptions gracefully. Return jsonify responses with clear error messages.",
+      "secure_code_snippet": "@app.route(\"/user\", methods=[\"GET\"])\ndef user_route():\n    try:\n        username = request.args.get(\"username\", \"\")\n        if not username:\n            return jsonify({\"error\": \"Username is required\"}), 400\n        if not validate_username(username):\n            return jsonify({\"error\": \"Invalid username format\"}), 400\n        return jsonify({\"data\": get_user_by_name(username)})\n    except Exception as e:\n        return jsonify({\"error\": \"Internal server error\"}), 500"
+    },
+    {
+      "id": 7,
+      "file": "inputs.py",
+      "line_numbers": [64],
+      "vulnerability_type": "Debug Mode Enabled",
+      "severity": "Medium",
+      "description": "Flask application runs with debug=True, which exposes detailed error messages, stack traces, and an interactive debugger to users. This information can help attackers identify vulnerabilities.",
+      "fix_explanation": "Changed debug=False to disable debug mode. Added explicit host='127.0.0.1' to bind only to localhost (preventing external access by default) and port=5000 for clarity. Debug mode should only be enabled in development environments, never in production.",
+      "secure_code_snippet": "if __name__ == \"__main__\":\n    app.run(debug=False, host='127.0.0.1', port=5000)"
+    }
+  ]
+}

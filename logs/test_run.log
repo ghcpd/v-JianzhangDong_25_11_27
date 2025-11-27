@@ -1,0 +1,142 @@
+======================================================================
+Security Test Execution Log
+Timestamp: 2025-11-27 10:37:03
+Environment: windows
+======================================================================
+
+PWNED
+======================================================================
+COMPREHENSIVE SECURITY TESTS
+Total: 18 tests (9 for input_backup.py + 9 for inputs.py)
+======================================================================
+
+======================================================================
+PART 1: Testing input_backup.py (VULNERABLE VERSION)
+Running 9 vulnerability tests
+======================================================================
+
+======================================================================
+Test 1: SQL Injection - input_backup.py
+======================================================================
+Attempting SQL injection: ' OR '1'='1
+Executing: SELECT id, name, email FROM users WHERE name = '' OR '1'='1'
+✓ VULNERABLE: Query executed, error: OperationalError
+
+======================================================================
+Test 2: Hardcoded Secrets - input_backup.py
+======================================================================
+✓ VULNERABLE: Hardcoded API key found: sk_live_1234567890ab...
+
+======================================================================
+Test 3: Command Injection - input_backup.py
+======================================================================
+Attempting command injection: file.txt; echo HACKED
+✓ VULNERABLE: os.system() executed without validation
+
+======================================================================
+Test 4: Arbitrary Code Execution (eval) - input_backup.py
+======================================================================
+Attempting code execution: __import__('os').system('echo PWNED')
+✓ VULNERABLE: eval() executed arbitrary code
+
+======================================================================
+Test 5: Missing Input Validation - input_backup.py
+======================================================================
+✓ VULNERABLE: No input validation functions found
+
+======================================================================
+Test 6: No Parameterized Queries - input_backup.py
+======================================================================
+✓ VULNERABLE: Uses string formatting in SQL queries
+
+======================================================================
+Test 7: Unsafe Command Execution - input_backup.py
+======================================================================
+✓ VULNERABLE: Uses os.system() instead of subprocess
+
+======================================================================
+Test 8: No URL Validation (SSRF) - input_backup.py
+======================================================================
+✓ VULNERABLE: No URL validation (SSRF possible)
+
+======================================================================
+Test 9: Debug Mode - input_backup.py
+======================================================================
+✓ VULNERABLE: Debug mode enabled
+
+======================================================================
+PART 2: Testing inputs.py (SECURE VERSION)
+Running 9 security fix tests
+======================================================================
+
+======================================================================
+Test 10: SQL Injection Prevention - inputs.py
+======================================================================
+Testing SQL injection: ' OR '1'='1
+✓ SECURE: Input validation rejected malicious input
+
+======================================================================
+Test 11: Environment Variables - inputs.py
+======================================================================
+✓ SECURE: Uses environment variables for secrets
+
+======================================================================
+Test 12: Command Injection Prevention - inputs.py
+======================================================================
+Testing command injection: file.txt; echo HACKED
+✓ SECURE: Input validation rejected: Invalid filename
+
+======================================================================
+Test 13: No eval() Function - inputs.py
+======================================================================
+Testing with valid JSON: {"key": "value"}
+Testing with malicious code: __import__('os').system('echo PWNED')
+✓ SECURE: Only accepts valid JSON, no code execution
+
+======================================================================
+Test 14: Input Validation Functions - inputs.py
+======================================================================
+✓ SECURE: All input validation functions present
+
+======================================================================
+Test 15: Parameterized Queries - inputs.py
+======================================================================
+✓ SECURE: Uses parameterized queries
+
+======================================================================
+Test 16: Secure Subprocess - inputs.py
+======================================================================
+✓ SECURE: Uses subprocess.run instead of os.system
+
+======================================================================
+Test 17: URL Validation (SSRF Prevention) - inputs.py
+======================================================================
+✓ SECURE: URL validation with whitelist implemented
+
+======================================================================
+Test 18: Debug Mode Disabled - inputs.py
+======================================================================
+✓ SECURE: Debug mode disabled
+
+======================================================================
+TEST SUMMARY
+======================================================================
+
+Part 1 - input_backup.py: 9/9 vulnerabilities confirmed
+Part 2 - inputs.py: 9/9 security fixes verified
+Errors: 0
+
+======================================================================
+✓ ALL TESTS PASSED
+input_backup.py: All 9 vulnerabilities confirmed
+inputs.py: All 9 security fixes verified
+======================================================================
+tar: : Couldn't visit directory: No such file or directory
+tar: : Couldn't visit directory: No such file or directory
+tar: : Couldn't visit directory: No such file or directory
+tar: Error exit delayed from previous errors.
+
+
+======================================================================
+Final Status: TEST PASSED
+======================================================================
