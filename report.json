@@ -1,0 +1,121 @@
+{
+  "summary": {
+    "total_vulnerabilities": 11,
+    "critical": 4,
+    "high": 4,
+    "medium": 2,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "inputs.py",
+      "line_numbers": [8],
+      "vulnerability_type": "Hardcoded secret",
+      "severity": "High",
+      "description": "Third-party API key hardcoded in source code",
+      "fix_explanation": "Secrets must not be in source control; load them from environment variables and secrets management systems.",
+      "secure_code_snippet": "THIRD_PARTY_API_KEY = os.environ.get(\"THIRD_PARTY_API_KEY\")"
+    },
+    {
+      "id": 2,
+      "file": "inputs.py",
+      "line_numbers": [10],
+      "vulnerability_type": "Hardcoded secret",
+      "severity": "High",
+      "description": "Database password hardcoded in source code",
+      "fix_explanation": "Move DB credentials to environment variables or a secure vault and avoid storing plaintext passwords in code.",
+      "secure_code_snippet": "DB_PASSWORD = os.environ.get(\"DB_PASSWORD\")"
+    },
+    {
+      "id": 3,
+      "file": "inputs.py",
+      "line_numbers": [12],
+      "vulnerability_type": "Hardcoded secret",
+      "severity": "High",
+      "description": "JWT secret hardcoded in source code",
+      "fix_explanation": "Use environment variables and secure secret management for JWT signing keys.",
+      "secure_code_snippet": "JWT_SECRET = os.environ.get(\"JWT_SECRET\")"
+    },
+    {
+      "id": 4,
+      "file": "inputs.py",
+      "line_numbers": [15,18,21],
+      "vulnerability_type": "SQL Injection",
+      "severity": "Critical",
+      "description": "User-supplied username is directly interpolated into a SQL query using f-strings, enabling SQL injection.",
+      "fix_explanation": "Use parameterized queries and validate/normalize inputs before executing database queries.",
+      "secure_code_snippet": "query = \"SELECT id, name, email FROM users WHERE name = ?\"\ncursor.execute(query, (username,))"
+    },
+    {
+      "id": 5,
+      "file": "inputs.py",
+      "line_numbers": [19],
+      "vulnerability_type": "Information Disclosure",
+      "severity": "Low",
+      "description": "Executing SQL statements are printed to stdout which could leak sensitive info in logs.",
+      "fix_explanation": "Replace print statements with structured logging and avoid logging sensitive data.",
+      "secure_code_snippet": "logger.debug(\"Executing parameterized query: %s\", query)"
+    },
+    {
+      "id": 6,
+      "file": "inputs.py",
+      "line_numbers": [27,28],
+      "vulnerability_type": "SSRF / DoS",
+      "severity": "High",
+      "description": "Fetching a remote URL without validation or timeout can lead to SSRF and DoS attacks.",
+      "fix_explanation": "Validate URL scheme and hostname, block internal addresses, and use a timeout on outbound requests.",
+      "secure_code_snippet": "res = requests.get(url, timeout=5)\n# Validate scheme and hostname before fetching"
+    },
+    {
+      "id": 7,
+      "file": "inputs.py",
+      "line_numbers": [32,34],
+      "vulnerability_type": "Command Injection / Shell execution",
+      "severity": "Critical",
+      "description": "Using os.system with unsanitized user input allows shell command injection.",
+      "fix_explanation": "Don't call shell commands with untrusted input; use Python's tarfile API or subprocess with argument lists and input sanitization.",
+      "secure_code_snippet": "with tarfile.open('backup.tar.gz', 'w:gz') as tar:\n    tar.add(basename)"
+    },
+    {
+      "id": 8,
+      "file": "inputs.py",
+      "line_numbers": [37,41],
+      "vulnerability_type": "Arbitrary Code Execution (eval)",
+      "severity": "Critical",
+      "description": "Using eval() on untrusted input enables arbitrary code execution.",
+      "fix_explanation": "Only parse well-defined formats such as JSON; do not evaluate input as code.",
+      "secure_code_snippet": "return json.loads(config_str)"
+    },
+    {
+      "id": 9,
+      "file": "inputs.py",
+      "line_numbers": [69,70],
+      "vulnerability_type": "Debug mode enabled in production",
+      "severity": "Critical",
+      "description": "Running Flask with debug=True exposes the interactive debugger and can allow remote code execution.",
+      "fix_explanation": "Disable debug mode by default and control it via environment variables for development only.",
+      "secure_code_snippet": "debug = os.environ.get('FLASK_DEBUG', '0') == '1'\napp.run(host=host, port=port, debug=debug)"
+    },
+    {
+      "id": 10,
+      "file": "inputs.py",
+      "line_numbers": [45,46],
+      "vulnerability_type": "Missing Input Validation",
+      "severity": "Medium",
+      "description": "Usernames are accepted without validation, increasing the risk of injection or malformed input.",
+      "fix_explanation": "Validate and normalize user-supplied data prior to processing.",
+      "secure_code_snippet": "if not username or not USERNAME_RE.match(username):\n    raise ValueError(\"Invalid username\")"
+    },
+    {
+      "id": 11,
+      "file": "inputs.py",
+      "line_numbers": [51,52,56,58],
+      "vulnerability_type": "Missing Input Validation",
+      "severity": "Medium",
+      "description": "Input fields for /fetch and /backup are assumed to be present and valid; missing validation allows misuse.",
+      "fix_explanation": "Validate presence and format of posted JSON fields before use and return proper error codes.",
+      "secure_code_snippet": "data = request.get_json(silent=True)\nif not data or 'url' not in data: ..."
+    }
+  ]
+}
