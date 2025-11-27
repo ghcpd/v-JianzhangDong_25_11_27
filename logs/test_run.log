@@ -1,0 +1,20 @@
+
+==== TEST START: inputs.py ==== 
+TEST PASSED
+==== TEST END: inputs.py ==== 
+ 
+==== TEST START: input_backup.py ==== 
+TEST FAILED:
+- Hardcoded third-party API key (sk_live_) found
+- Hardcoded DB password found
+- Hardcoded JWT secret found
+- Possible SQL injection via string formatting
+- os.system use found (potential command injection)
+- eval() usage found (RCE risk)
+- app.run(debug=True) found (debug mode enabled)
+- requests.get without timeout found
+- tarfile not used; os.system tar present
+- Missing URL validation / SSRF protections
+- USERNAME_RE validation missing
+==== TEST END: input_backup.py ==== 
+ 
